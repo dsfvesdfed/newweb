@@ -1,0 +1,29 @@
+const jwt = require("jsonwebtoken");
+const dotenv = require('dotenv');
+dotenv.config();
+
+
+const auth = (req, res, next) => { 
+  try { 
+    const header = req.header('Authorization'); 
+ 
+    if (!header) { 
+      return res.status(401).json({ message: 'Not authenticated' }); 
+    } 
+ 
+    const token = header.split(' ')[1];
+     
+ 
+    if (!token || token === 'null') { 
+      return res.status(401).json({ message: 'Invalid token' }); 
+} 
+const decoded = jwt.verify(token, process.env.JWT_SECRET); 
+req.user = decoded; 
+next(); // accès autorisé 
+} catch (error) { 
+return res.status(401).json({ 
+message: 'Invalid or expired token' 
+}); 
+} 
+}; 
+module.exports = auth
